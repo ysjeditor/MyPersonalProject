@@ -1,7 +1,7 @@
 using Unity.VisualScripting;
 using UnityEngine;
 
-public class Interact : MonoBehaviour
+public class PlayerInteract : MonoBehaviour
 {
     PlayerController playerController = null;
     public IReaction reactionObject = null;
@@ -29,9 +29,15 @@ public class Interact : MonoBehaviour
             reactionObject = target.transform.gameObject.GetComponent<IReaction>();
             if (reactionObject != null)
             {
+                Debug.Log("reactionObject가 null이 아님");
                 targetTransform = target.transform.position;
                 targeted = true;
             }
+        }
+        else
+        {
+            Debug.Log("reactionObject가 null임");
+            targeted = false;
         }
     }
 

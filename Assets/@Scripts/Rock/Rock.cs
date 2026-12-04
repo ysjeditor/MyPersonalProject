@@ -3,10 +3,12 @@ using UnityEngine;
 public class Rock : InteractObject, IReaction
 {
     PlayerInteractor playerInteractor = null;
+    PlayerInteract playerInteract = null;
 
     private void Awake()
     {
         playerInteractor = FindAnyObjectByType<PlayerInteractor>();
+        playerInteract = FindAnyObjectByType<PlayerInteract>();
     }
 
     int hp;
@@ -25,13 +27,15 @@ public class Rock : InteractObject, IReaction
         if (hp <= 0)
         {
             Breaking();
+            Debug.Log("타겟 위치 : " + playerInteract.targetTransform);
         }
     }
 
     public void Breaking()
     {
-        StartCoroutine(playerInteractor.ComeCamera());
+        playerInteract.targeted = false;
         Destroy(gameObject);
+        playerInteract.reactionObject = null;
     }
 }
 
