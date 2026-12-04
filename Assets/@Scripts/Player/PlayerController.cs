@@ -52,7 +52,7 @@ public class PlayerController : MonoBehaviour
         Vector3 velocity = normalizedDirection * moveSpeed;
         playerRb.linearVelocity = new Vector3(velocity.x, playerRb.linearVelocity.y, velocity.z); //linearVelocity의 x, y, z에 값을 지정해주지않아서(특히 y값에 지정을 안해서 중력이 적용이 제대로 안됐음)
 
-        if (playerInteractor.GetInteracting() == true)
+        if (playerInteractor.GetisCameraMoving() == true)
         {
             playerRb.linearVelocity = Vector3.zero;
             // 지금 현재 카메라가 rock으로 도착해야만 true가 되는 상황이라
