@@ -17,12 +17,11 @@ public class PlayerInteractor : MonoBehaviour
     PlayerInteract playerInteract = null;
     PlayerController playerController = null;
     Vector3 tempCameraPosition = Vector3.zero;
-    Vector3 cameraY = new Vector3(0f, 1f, 0f);
     Vector3 rocation = Vector3.zero;
     Vector3 finalPos = Vector3.zero;
     Vector3 rocationNormalized = Vector3.zero;
     Rigidbody playerRb = null;
-    bool isCameraMoveing = false;
+    bool isCameraMoving = false;
     float progress;
     [SerializeField] float duration = 3f;
     [SerializeField] float timeSpeed = 1f;
@@ -53,20 +52,19 @@ public class PlayerInteractor : MonoBehaviour
     {
         camera = GetComponentInChildren<Camera>();
         transformArray = GetComponentsInChildren<Transform>();
-        cameraY = transformArray[1].transform.position;
         playerInteract = GetComponent<PlayerInteract>();
         playerController = GetComponent<PlayerController>();
         playerRb = GetComponent<Rigidbody>();
 
         for (int i = 0; i < transformArray.Length; ++i)
         {
-            Debug.Log(transformArray[2].name);
+            // Debug.Log(transformArray[2].name);
         }
-        Debug.Log("Awake : " + isCameraMoveing);
+        // Debug.Log("Awake : " + isCameraMoving);
     }
     private void Start()
     {
-
+Debug.Log("CameraTransform : " + camera.transform.position);
     }
 
     private void Update()
@@ -76,26 +74,31 @@ public class PlayerInteractor : MonoBehaviour
             InteractedRock();
         }
 
-        if (isCameraMoveing == true && Input.GetMouseButtonDown(0))
+        if (isCameraMoving == true && Input.GetMouseButtonDown(0))
         {
             playerInteract.GetIReaction().Use();
+            if(isCameraMoving == true && playerInteract.targeted == false)
+            {
+                progress = 0f;
+                Debug.Log("Destroy 후 ComeCamera");
+                StartCoroutine(ComeCamera());
+            }
         }
     }
 
     private void InteractedRock()
     {
         playerInteract.Interacting();
-        if (isCameraMoveing == false && camera.transform.position != (finalPos) && playerInteract.GetIReaction() != null && playerInteract.targeted == true)
+        if (isCameraMoving == false && (ToIntPos(camera.transform.position) != ToIntPos(finalPos)) && playerInteract.GetIReaction() != null && playerInteract.targeted == true)
         {
             progress = 0f;
-            Debug.Log("카메라 출발함");
             SetIReaction();
             StartCoroutine(GoCamera());
         }
-        if (Input.GetMouseButtonDown(1) && isCameraMoveing == true || playerInteract.targeted == false)
+        if (Input.GetMouseButtonDown(1) && isCameraMoving == true)
         {
             progress = 0f;
-            Debug.Log("ComeCamera");
+            Debug.Log("도중에 돌아오는 ComeCamera");
             StartCoroutine(ComeCamera());
         }
     }
@@ -108,8 +111,9 @@ public class PlayerInteractor : MonoBehaviour
     private IEnumerator GoCamera()
     {
         tempCameraPosition = transformArray[1].transform.position;
-        while (isCameraMoveing == false)
+        while (isCameraMoving == false)
         {
+        Debug.Log("GoCamera에서 tempCameraPosition : " + tempCameraPosition);
 
             cameraMoveSpeed = timeSpeed / duration;
             progress += cameraMoveSpeed * Time.deltaTime;
@@ -128,7 +132,7 @@ public class PlayerInteractor : MonoBehaviour
             if (progress >= 1f)
             {
                 progress = 0f;
-                isCameraMoveing = true;
+                isCameraMoving = true;
             }
             yield return null;
         }
@@ -136,18 +140,16 @@ public class PlayerInteractor : MonoBehaviour
 
     public IEnumerator ComeCamera()
     {
-        Debug.Log("임시 카메라 위치 : " + tempCameraPosition);
-        Debug.Log("transfromArray[1] 위치 " + transformArray[1].transform.position);
-        while (isCameraMoveing == true)
+        while (isCameraMoving == true)
         {
-            Debug.Log("카메라 돌아오는 기능 실행됨");
             cameraMoveSpeed = timeSpeed / duration;
             progress += cameraMoveSpeed * Time.deltaTime;
+
+Debug.Log("ComeCamera에서 tempCameraPosition : " + tempCameraPosition);
 
             Vector3 center = ((tempCameraPosition + playerInteract.targetTransform) * 0.5f) - new Vector3(0f, 2f, 0f);
             Vector3 startPos = (tempCameraPosition - center);
             finalPos = (playerInteract.targetTransform - center) + (-transform.forward * 2f) + (transform.up * 5f);
-            Debug.Log("startPos 위치 : " + startPos);
             transformArray[1].transform.position = Vector3.Slerp(finalPos, startPos, progress) + center;
 
             RotatedCamera();
@@ -157,8 +159,7 @@ public class PlayerInteractor : MonoBehaviour
                 progress = 0f;
                 playerInteract.targetTransform = Vector3.zero;
 
-                isCameraMoveing = false;
-                Debug.Log("isMove false로 바뀜");
+                isCameraMoving = false;
             }
             yield return null;
         }
@@ -166,23 +167,32 @@ public class PlayerInteractor : MonoBehaviour
 
     private void RotatedCamera()
     {
-        switch (isCameraMoveing)
+        switch (isCameraMoving)
         {
             case false:
-                rocation = playerInteract.targetTransform - camera.transform.position;
+                rocation = playerInteract.targetTransform - transformArray[1].transform.position;
                 rocationNormalized = rocation.normalized;
-                camera.transform.rotation = Quaternion.LookRotation(rocationNormalized);
+                transformArray[1].transform.rotation = Quaternion.LookRotation(rocationNormalized);
                 break;
             case true:
-                rocation = cameraY - camera.transform.position;
+                rocation = playerController.transform.position -transformArray[1].transform.position;
                 rocationNormalized = rocation.normalized;
-                camera.transform.rotation = playerRb.rotation;
+                transformArray[1].transform.rotation = playerRb.rotation;
                 break;
         }
     }
 
     public bool GetisCameraMoving()
     {
-        return isCameraMoveing;
+        return isCameraMoving;
+    }
+
+    public Vector3Int ToIntPos(Vector3 pos)
+    {
+        return new Vector3Int(
+            Mathf.RoundToInt(pos.x *10f),
+            Mathf.RoundToInt(pos.y *10f),
+            Mathf.RoundToInt(pos.z *10f)
+        );
     }
 }

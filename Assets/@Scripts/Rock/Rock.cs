@@ -27,7 +27,6 @@ public class Rock : InteractObject, IReaction
         if (hp <= 0)
         {
             Breaking();
-            Debug.Log("타겟 위치 : " + playerInteract.targetTransform);
         }
     }
 

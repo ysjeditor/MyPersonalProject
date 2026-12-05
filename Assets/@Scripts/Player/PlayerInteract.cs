@@ -21,7 +21,6 @@ public class PlayerInteract : MonoBehaviour
 
     public void Interacting()
     {
-        Debug.Log("interacting 함수는 실행된 상태");
         interactRaySetting = playerController.transform.position + Vector3.down * 0.5f;
 
         if (Physics.Raycast(interactRaySetting, Vector3.forward * 5f, out RaycastHit target))
@@ -29,14 +28,12 @@ public class PlayerInteract : MonoBehaviour
             reactionObject = target.transform.gameObject.GetComponent<IReaction>();
             if (reactionObject != null)
             {
-                Debug.Log("reactionObject가 null이 아님");
                 targetTransform = target.transform.position;
                 targeted = true;
             }
         }
         else
         {
-            Debug.Log("reactionObject가 null임");
             targeted = false;
         }
     }
