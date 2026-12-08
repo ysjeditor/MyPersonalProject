@@ -27,6 +27,8 @@
 
 # Visual Studio cache directory
 .vs/
+.vscode/
+.vsconfig
 
 # Gradle cache directory
 .gradle/
@@ -74,3 +76,9 @@ crashlytics-build.properties
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
 *.slnx
+
+# OS generated files (masOC / Windows)
+.DS_Store
+Thumbs.db
+*~
+*.swp
